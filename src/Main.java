@@ -1,7 +1,10 @@
 import account.*;
 import account.serialization.BankAccountSerializer;
-import container.Container;
-import container.ContainerFactory;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Key;
+import com.google.inject.name.Names;
+import container.BankModule;
 import currency.Currency;
 import currency.CurrencyConverter;
 import currency.CurrencyExchangeService;
@@ -15,17 +18,16 @@ public class Main {
 
     public static void main(String[] args) {
 
-        ContainerFactory containerFactory = new ContainerFactory();
-        Container container = containerFactory.newContainerWithLogging();
+        Injector injector = Guice.createInjector(new BankModule(true));
 
-        AccountHolderService accountHolderService = container.getAccountHolderService();
-        AccountService accountService = container.getAccountService();
-        DepositService depositService = container.getDepositService();
-        TransferService transferService = container.getTransferService();
-        CurrencyExchangeService currencyExchangeService = container.getCurrencyExchangeService();
-        TransferLoggerService transferLoggerService = container.getTransferLoggerService();
-        BankAccountSerializer jsonSerializer = container.getJsonSerializer();
-        BankAccountSerializer xmlSerializer = container.getXmlSerializer();
+        AccountHolderService accountHolderService = injector.getInstance(AccountHolderService.class);
+        AccountService accountService = injector.getInstance(AccountService.class);
+        DepositService depositService = injector.getInstance(DepositService.class);
+        TransferService transferService = injector.getInstance(TransferService.class);
+        CurrencyExchangeService currencyExchangeService = injector.getInstance(CurrencyExchangeService.class);
+        TransferLoggerService transferLoggerService = injector.getInstance(TransferLoggerService.class);
+        BankAccountSerializer jsonSerializer = injector.getInstance(Key.get(BankAccountSerializer.class, Names.named("json")));
+        BankAccountSerializer xmlSerializer = injector.getInstance(Key.get(BankAccountSerializer.class, Names.named("xml")));
 
         AccountHolder holder = accountHolderService.createAccountHolder("Daniel", "Bisko");
 
@@ -49,7 +51,7 @@ public class Main {
 
         printBalances(currentAccount, businessAccount, studentAccount);
 
-        CurrencyConverter converter = container.getCurrencyConverter();
+        CurrencyConverter converter = injector.getInstance(CurrencyConverter.class);
         IO.println("Current v EUR:  " + converter.formatConverted(currentAccount.getBalance(), currentAccount.getCurrency(), Currency.EUR));
         IO.println("Business v CZK: " + converter.formatConverted(businessAccount.getBalance(), businessAccount.getCurrency(), Currency.CZK));
 
